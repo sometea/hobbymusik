@@ -1,4 +1,4 @@
-import { fetchArchiveBySlug, fetchArchiveReleases } from "../../data/releases-payload";
+import { fetchArchiveBySlug, fetchArchiveReleases } from "../../../data/releases-payload";
 import Link from "next/link";
 
 export const dynamicParams = false;
