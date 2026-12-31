@@ -18,12 +18,17 @@ RUN \
 
 # Rebuild the source code only when needed
 FROM base AS builder
-ARG STRAPI_BASE_URL
-ARG STRAPI_PUBLIC_BASE_URL
-ARG STRAPI_TOKEN
+ARG PAYLOAD_SECRET
+ARG DATABASE_URL
+ARG DATABASE_AUTH_TOKEN
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Set environment variables for the build
+ENV PAYLOAD_SECRET=$PAYLOAD_SECRET
+ENV DATABASE_URL=$DATABASE_URL
+ENV DATABASE_AUTH_TOKEN=$DATABASE_AUTH_TOKEN
 
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
@@ -45,10 +50,17 @@ ENV NODE_ENV=production
 # Uncomment the following line in case you want to disable telemetry during runtime.
 # ENV NEXT_TELEMETRY_DISABLED=1
 
+# Payload CMS secrets (PAYLOAD_SECRET, DATABASE_URL, DATABASE_AUTH_TOKEN)
+# are injected at container runtime, e.g. via `docker run -e` or orchestrator secrets.
+# They are intentionally NOT baked into the image.
+
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
+
+# Create media directory for uploads
+RUN mkdir -p /app/media && chown nextjs:nodejs /app/media
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing

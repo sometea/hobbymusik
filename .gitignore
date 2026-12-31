@@ -25,7 +25,13 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+.env
 .env*.local
+
+# payload CMS
+/media
+payload.db
+payload.db-*
 
 # vercel
 .vercel
