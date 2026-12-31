@@ -21,14 +21,28 @@ FROM base AS builder
 ARG PAYLOAD_SECRET
 ARG DATABASE_URL
 ARG DATABASE_AUTH_TOKEN
+ARG S3_BUCKET
+ARG S3_ACCESS_KEY_ID
+ARG S3_SECRET_ACCESS_KEY
+ARG S3_ENDPOINT
+ARG S3_REGION
+ARG S3_PUBLIC_URL
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Set environment variables for the build
+# Set environment variables for the build.
+# S3 vars are needed at build time so the Payload schema (which includes
+# storage plugin fields) matches the runtime schema during static generation.
 ENV PAYLOAD_SECRET=$PAYLOAD_SECRET
 ENV DATABASE_URL=$DATABASE_URL
 ENV DATABASE_AUTH_TOKEN=$DATABASE_AUTH_TOKEN
+ENV S3_BUCKET=$S3_BUCKET
+ENV S3_ACCESS_KEY_ID=$S3_ACCESS_KEY_ID
+ENV S3_SECRET_ACCESS_KEY=$S3_SECRET_ACCESS_KEY
+ENV S3_ENDPOINT=$S3_ENDPOINT
+ENV S3_REGION=$S3_REGION
+ENV S3_PUBLIC_URL=$S3_PUBLIC_URL
 
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
@@ -50,9 +64,10 @@ ENV NODE_ENV=production
 # Uncomment the following line in case you want to disable telemetry during runtime.
 # ENV NEXT_TELEMETRY_DISABLED=1
 
-# Payload CMS secrets (PAYLOAD_SECRET, DATABASE_URL, DATABASE_AUTH_TOKEN)
-# are injected at container runtime, e.g. via `docker run -e` or orchestrator secrets.
-# They are intentionally NOT baked into the image.
+# Payload CMS secrets (PAYLOAD_SECRET, DATABASE_URL, DATABASE_AUTH_TOKEN,
+# S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_ENDPOINT, S3_REGION,
+# S3_PUBLIC_URL) are injected at container runtime, e.g. via `docker run -e`
+# or orchestrator secrets. They are intentionally NOT baked into the image.
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs

@@ -32,6 +32,25 @@ The frontend is available at [http://localhost:3000](http://localhost:3000).
 
 Log in to the admin panel at `/admin` and create entries in the **Releases** and **Archive Releases** collections. Upload cover images and download files via the **Media** collection.
 
+## File Storage
+
+By default, uploads are stored on the local filesystem in `./media/`. For production, S3-compatible object storage (tested with **Bunny Storage**) is supported via the `@payloadcms/storage-s3` plugin.
+
+To enable S3 storage, set these additional environment variables:
+
+| Variable | Description |
+|----------|-------------|
+| `S3_BUCKET` | Bunny Storage zone name (setting this enables S3 storage) |
+| `S3_ACCESS_KEY_ID` | Bunny Storage access key |
+| `S3_SECRET_ACCESS_KEY` | Bunny Storage secret key |
+| `S3_ENDPOINT` | S3 API endpoint (default: `https://storage.bunnycdn.com`) |
+| `S3_REGION` | Region (default: `auto` for Bunny) |
+| `S3_PUBLIC_URL` | CDN pull zone URL for serving files (e.g. `https://your-zone.b-cdn.net`) |
+
+When `S3_BUCKET` is set, files are uploaded to S3 instead of the local filesystem, and `S3_PUBLIC_URL` is used to generate the public file URLs stored in the database. Without `S3_BUCKET`, local storage in `./media/` is used (useful for development).
+
+> **Note:** Existing files in `./media/` are not automatically migrated. Re-upload them through the admin panel after enabling S3.
+
 ## Payload CMS
 
 - Admin panel: `/admin`
@@ -50,32 +69,36 @@ Frontend data fetching uses the Payload Local API in `src/app/data/releases-payl
 
 ## Docker
 
-Build the image:
+Build the image (pass database and S3 vars as build args for static page generation):
 
 ```bash
-docker build -t hobbymusik .
+docker build \
+  --build-arg DATABASE_URL=libsql://your-database.turso.io \
+  --build-arg DATABASE_AUTH_TOKEN=your-token \
+  --build-arg S3_BUCKET=your-zone \
+  --build-arg S3_ACCESS_KEY_ID=your-key \
+  --build-arg S3_SECRET_ACCESS_KEY=your-secret \
+  --build-arg S3_PUBLIC_URL=https://your-zone.b-cdn.net \
+  -t hobbymusik .
 ```
 
-The Payload secrets are **not** baked into the image. Pass them at container runtime:
+Secrets are **not** baked into the image. Pass them at container runtime:
 
 ```bash
 docker run -p 3000:3000 \
   -e PAYLOAD_SECRET=your-secret \
   -e DATABASE_URL=libsql://your-database.turso.io \
   -e DATABASE_AUTH_TOKEN=your-token \
+  -e S3_BUCKET=your-zone \
+  -e S3_ACCESS_KEY_ID=your-key \
+  -e S3_SECRET_ACCESS_KEY=your-secret \
+  -e S3_ENDPOINT=https://storage.bunnycdn.com \
+  -e S3_REGION=auto \
+  -e S3_PUBLIC_URL=https://your-zone.b-cdn.net \
   hobbymusik
 ```
 
-> **Note:** `DATABASE_URL` and `DATABASE_AUTH_TOKEN` are needed at build time as well (for static page generation), so pass them as build args too:
->
-> ```bash
-> docker build \
->   --build-arg DATABASE_URL=libsql://your-database.turso.io \
->   --build-arg DATABASE_AUTH_TOKEN=your-token \
->   -t hobbymusik .
-> ```
->
-> `PAYLOAD_SECRET` is only required at runtime.
+> **Note:** `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, and the S3 variables are needed at build time as well (for static page generation and schema consistency), so pass them as build args too. `PAYLOAD_SECRET` is only required at runtime.
 
 ## Learn More
 
