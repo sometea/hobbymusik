@@ -19,7 +19,7 @@ export default async function ArchiveSlug(props: { params: Promise<{ slug: strin
       <div className="p-2">{release.artist}</div>
       <div className="p-2">{release.year.getFullYear()}</div>
       {release.downloadUrl && <>
-        <div className="font-bold p-2 mt-8 border-t-2">Download</div>
+        <div className="font-bold p-2 mt-8 border-t-2 border-gray-200">Download</div>
         <div className="p-2"><Link href={release.downloadUrl} target="_blank">Download here</Link></div>
       </>}
       <div className="font-bold p-2 py-8"><Link href="/releases">Back</Link></div>
