@@ -27,6 +27,7 @@ jobs:
           file: Dockerfile
           platforms: linux/amd64
           push: true
+          provenance: false
           tags: ghcr.io/${{ github.repository }}:latest
           build-args: |
             PAYLOAD_SECRET=${{ secrets.PAYLOAD_SECRET }}
