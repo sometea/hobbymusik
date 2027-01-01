@@ -38,6 +38,15 @@ export default buildConfig({
     },
   }),
   sharp,
+  // Allow media uploads up to 200MB (Payload defaults: 20MB per file,
+  // 50MB total request size, 60s upload timeout)
+  upload: {
+    limits: {
+      fileSize: 200 * 1024 * 1024,
+    },
+    requestSizeLimit: 210 * 1024 * 1024, // total request incl. multipart overhead
+    uploadTimeout: 300000, // 5 minutes
+  },
   plugins: [
     s3Storage({
       enabled: s3Enabled,
