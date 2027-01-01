@@ -29,6 +29,7 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository }}:latest
           build-args: |
+            PAYLOAD_SECRET=${{ secrets.PAYLOAD_SECRET }}
             DATABASE_URL=${{ secrets.DATABASE_URL }}
             DATABASE_AUTH_TOKEN=${{ secrets.DATABASE_AUTH_TOKEN }}
             S3_BUCKET=${{ secrets.S3_BUCKET }}
